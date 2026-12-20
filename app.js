@@ -98,8 +98,7 @@ const Q = [
  ['q2', 'Wer war in der Festnacht an Florians Hintertür, verschweigt es aber?', PERS],
  ['q3', 'Wer hat die Überweisungen an die Sportbau Wernfeld freigegeben?', PERS],
  ['q4', 'Wer hat Ludwig Stephan getötet?', PERS],
- ['q5', 'Womit wurde Florian Brandt erschlagen?', WAFFEN],
- ['q6', 'Wie viele Minuten lagen tatsächlich zwischen der Abhebung auf Beleg A6 und dem Poltern, das Tobias Wendel hörte?', 'num']
+ ['q5', 'Womit wurde Florian Brandt erschlagen?', WAFFEN]
 ];
 function solve() {
   open('Lösung abgeben');
