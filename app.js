@@ -17,7 +17,11 @@ async function decrypt(pass, b64) {
 const norm = c => c.toUpperCase().replace(/[\s–—]/g, '').replace(/[^A-Z0-9-]/g, '');
 
 /* ---------- app install ---------- */
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai')) {
+  navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } });
+}
 
 /* ---------- gate ---------- */
 async function unlock(code) {
@@ -98,7 +102,7 @@ const Q = [
 ];
 function solve() {
   open('Lösung abgeben');
-  if (S.solved) return showSol(S.solved);
+  if (S.solved) { showSol(S.solved); return; }
   const used = Object.values(S.hints || {}).reduce((a, b) => a + b, 0);
   wbody.innerHTML = `<div class="wrap sol"><div class="card"><p style="margin-top:0">Sie erfahren nur, ob Ihre Lösung als Ganzes stimmt. Versuche bisher: <b id="att">${S.attempts || 0}</b> · genutzte Tipps: ${used}</p><form id="sf">` +
     Q.map(q => `<label for="q_${q[0]}">${esc(q[1])}</label><select id="q_${q[0]}"><option value="">Bitte wählen</option>${q[2].map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`).join('') +
@@ -114,7 +118,9 @@ function solve() {
   };
 }
 async function showSol(k) {
-  const html = await decrypt(k, ENC.loesung);
+  let html;
+  try { html = await decrypt(k, ENC.loesung); }
+  catch (e) { delete S.solved; save(); return solve(); }
   const used = Object.values(S.hints || {}).reduce((a, b) => a + b, 0);
   wbody.innerHTML = `<div class="wrap"><div class="card" id="solout">${html}<p class="meta">Gelöst nach ${S.attempts || 1} Versuch(en) mit ${used} Tipp(s).</p><button class="btn" id="rs">Fall zurücksetzen</button></div></div>`;
   $('#rs').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { S = {}; save(); location.reload(); } else { b.dataset.sure = 1; b.textContent = 'Wirklich alles löschen? Nochmal tippen'; } };
