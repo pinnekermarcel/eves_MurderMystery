@@ -42,7 +42,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && win.classList.conta
 /* ---------- Audio ---------- */
 const AUDIO = [
  {f:'audio/mailbox_selina_0219.mp3', t:'Mailbox-Nachricht an Selina Schäffer', m:'Fall Brandt · empfangen 25.10.2026, 02:19 Uhr · von Selina Schäffer übergeben',
-  tr:'[Ansage] Sie haben eine neue Nachricht. Empfangen am fünfundzwanzigsten Oktober, um zwei Uhr neunzehn. [Piep]\n\nFlorian: Hey Seli. Ich bin\'s. … Ich hab deine Nachrichten erst jetzt gesehen. Sorry. Ich saß die ganze Zeit über der Kasse.\nWegen vorhin. Es geht nicht um uns. Ich hab bei der Arbeit was gefunden. Und ich glaub, ich weiß jetzt, wer –\n[Klopfen]\nMoment, da klopft\'s hinten. … Seli? Bist du das?\n[Tür]\n… Oh. … Mit dir hab ich jetzt nicht gerechnet.\n[leiser, abgewandt] Komm rein. Aber ich sag\'s dir gleich: Ich hab\'s schon ausgedruckt.\n[gedämpfte Frauenstimme, im Hintergrund] Leg auf.\n[Ende der Aufnahme]'},
+  tr:'[Ansage] Sie haben eine neue Nachricht. Empfangen am fünfundzwanzigsten Oktober, um zwei Uhr neunzehn. [Piep]\n\nFlorian: Hey Seli. Ich bin\'s. … Ich hab deine Nachrichten erst jetzt gesehen. Sorry. Ich saß die ganze Zeit über der Kasse.\nWegen vorhin. Es geht nicht um uns. Ich hab bei der Arbeit was gefunden. Und ich glaub, ich weiß jetzt, wer –\n[Klopfen]\nMoment, da klopft\'s hinten. … Seli? Bist du das?\n[Tür]\n… Oh. … Mit dir hab ich jetzt nicht gerechnet.\n[leiser, abgewandt] Komm rein. Aber ich sag\'s dir gleich: Ich hab\'s schon ausgedruckt.\n[leise, im Hintergrund] Leg auf.\n[Ende der Aufnahme]'},
  {f:'audio/sprachmemo_florian_2310.mp3', t:'Sprachmemo von Florian Brandt', m:'Fall Brandt · Diktier-App · aufgenommen 23.10.2026, 07:41 Uhr',
   tr:'Notiz für mich. Dreiundzwanzigster Oktober.\nVereinskonto SV Wern. Drei beleghafte Überweisungen. Zwölfter August, dritter September, dreiundzwanzigster September. Zusammen sechsunddreißigtausendfünfhundert Euro.\nEmpfänger: Sportbau Wernfeld. Kenn ich nicht. Die Ausschreibung für den Kunstrasen läuft doch noch bis November.\nUnterschrift soll Ludwig sein. Aber das L sieht komisch aus.\nZweitfreigabe: jedes Mal dasselbe Kürzel. Das kann eigentlich nicht sein.\nIch schreib ihr heute noch. Wenn sie\'s nicht erklären kann, geht\'s Montag an die Revision.'},
  {f:'audio/notruf_0753.mp3', t:'Notruf 110', m:'Fall Brandt · Mitschnitt Leitstelle · 25.10.2026, 07:53 Uhr',
@@ -92,24 +92,25 @@ function notes() {
 
 /* ---------- Lösung ---------- */
 const PERS = [['reuss', 'Katharina Reuß'], ['albers', 'Dennis Albers'], ['hofmann', 'Sandra Hofmann'], ['pinneker', 'Marcel Pinneker'], ['schaeffer', 'Selina Schäffer'], ['jugu', 'Andreas Jugu'], ['stephan', 'Ludwig Stephan'], ['wendel', 'Tobias Wendel'], ['okafor', 'Mira Okafor'], ['brandt', 'Florian Brandt']];
+const WAFFEN = [['pokal', 'Pokal „Kreismeister 1976“'], ['kassette', 'Geldkassette'], ['flasche', 'Sektflasche aus dem Festzelt'], ['brett', 'Regalbrett aus dem Büro']];
 const Q = [
  ['q1', 'Wer hat Florian Brandt erschlagen?', PERS],
  ['q2', 'Wer war in der Festnacht an Florians Hintertür, verschweigt es aber?', PERS],
  ['q3', 'Wer hat die Überweisungen an die Sportbau Wernfeld freigegeben?', PERS],
  ['q4', 'Wer hat Ludwig Stephan getötet?', PERS],
- ['q5', 'Wer hat das Geständnis geschrieben?', PERS],
- ['q6', 'Wessen Alibi zerfällt durch die Zeitumstellung?', PERS]
+ ['q5', 'Womit wurde Florian Brandt erschlagen?', WAFFEN],
+ ['q6', 'Wie viele Minuten lagen tatsächlich zwischen der Abhebung auf Beleg A6 und dem Poltern, das Tobias Wendel hörte?', 'num']
 ];
 function solve() {
   open('Lösung abgeben');
   if (S.solved) { showSol(S.solved); return; }
   const used = Object.values(S.hints || {}).reduce((a, b) => a + b, 0);
   wbody.innerHTML = `<div class="wrap sol"><div class="card"><p style="margin-top:0">Sie erfahren nur, ob Ihre Lösung als Ganzes stimmt. Versuche bisher: <b id="att">${S.attempts || 0}</b> · genutzte Tipps: ${used}</p><form id="sf">` +
-    Q.map(q => `<label for="q_${q[0]}">${esc(q[1])}</label><select id="q_${q[0]}"><option value="">Bitte wählen</option>${q[2].map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`).join('') +
+    Q.map(q => `<label for="q_${q[0]}">${esc(q[1])}</label>` + (q[2] === 'num' ? `<input id="q_${q[0]}" class="numin" inputmode="numeric" autocomplete="off" placeholder="Minuten">` : `<select id="q_${q[0]}"><option value="">Bitte wählen</option>${q[2].map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select>`)).join('') +
     `<button class="btn" style="width:100%;margin-top:18px">Lösung einreichen</button><div class="err" id="se"></div></form></div></div>`;
   $('#sf').onsubmit = async e => {
     e.preventDefault();
-    const v = Q.map(q => $('#q_' + q[0]).value);
+    const v = Q.map(q => q[2] === 'num' ? (($('#q_' + q[0]).value.match(/\d+/) || [''])[0].replace(/^0+(?=\d)/, '')) : $('#q_' + q[0]).value);
     if (v.includes('')) { $('#se').textContent = 'Bitte alle Fragen beantworten.'; return; }
     $('#se').textContent = 'Die Staatsanwaltschaft prüft …';
     S.attempts = (S.attempts || 0) + 1; save(); $('#att').textContent = S.attempts;
